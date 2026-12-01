@@ -43458,6 +43458,11 @@ body[data-model=&quot;attribution&quot;] #attributionPage #module2[data-legend-s
 @media(max-width:600px){body[data-model=&quot;attribution&quot;] #attributionPage #module2[data-legend-style=&quot;1&quot;] :is(.spend-legend-header,.spend-legend-compact-row){padding-left:4px;padding-right:4px}}
 &lt;/style&gt;&lt;style id=&quot;comparison-chart-region-alignment&quot;&gt;
 body[data-model=&quot;attribution&quot;] #attributionPage #modelComparisonModule .comparison-grid&gt;:is(#module1,#module2)&gt;.card-head{min-height:88px;box-sizing:border-box}
+&lt;/style&gt;&lt;style id=&quot;spend-heading-description-spacing&quot;&gt;
+body[data-model=&quot;attribution&quot;] #attributionPage #module2&gt;.card-head{display:flex;align-items:flex-start;align-content:flex-start;justify-content:space-between;gap:12px}
+body[data-model=&quot;attribution&quot;] #attributionPage #module2&gt;.card-head&gt;div:first-child{display:block;flex:1 1 auto;min-width:0}
+body[data-model=&quot;attribution&quot;] #attributionPage #module2&gt;.card-head .spend-title-row{margin:0}
+body[data-model=&quot;attribution&quot;] #attributionPage #module2&gt;.card-head p{margin:4px 0 0;max-width:none;width:auto;line-height:16px}
 &lt;/style&gt;&lt;/head&gt;
 &lt;body data-page=&quot;amcFrame&quot; data-model=&quot;attribution&quot;&gt;
 &lt;div class=&quot;app&quot;&gt;
@@ -43551,7 +43556,7 @@ body[data-model=&quot;attribution&quot;] #attributionPage #modelComparisonModule
           &lt;div class=&quot;bar-chart&quot;&gt;&lt;div class=&quot;y-axis&quot; id=&quot;yAxis&quot;&gt;&lt;/div&gt;&lt;div class=&quot;bar-plot&quot; id=&quot;barPlot&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;chartMetricContributionTab&quot;&gt;&lt;/div&gt;&lt;/div&gt;
         &lt;/article&gt;
         &lt;article class=&quot;chart-card full-card amc-frame-chart-card&quot; id=&quot;module2&quot;&gt;
-          &lt;div class=&quot;card-head&quot;&gt;&lt;div&gt;&lt;div class=&quot;spend-title-row&quot;&gt;&lt;h3&gt;渠道花费对比&lt;/h3&gt;&lt;/div&gt;&lt;p&gt;预算总量不变，按各渠道贡献占比重算花费，给出建议花费，回答 “钱该怎么分”。&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;spend-total-badge&quot; aria-label=&quot;总花费&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot;/&gt;&lt;path d=&quot;M15 8.5c-1-1.4-5-1.2-5 .8 0 2.5 5 1.2 5 3.9 0 2-4 2.5-6 .7M12 5.5v13&quot;/&gt;&lt;/svg&gt;&lt;span&gt;总花费&lt;/span&gt;&lt;strong id=&quot;comparisonTotalSpend&quot;&gt;&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;card-head&quot;&gt;&lt;div&gt;&lt;div class=&quot;spend-title-row&quot;&gt;&lt;h3&gt;渠道花费对比&lt;/h3&gt;&lt;/div&gt;&lt;p&gt;预算总量不变，按各渠道贡献占比给出建议花费，回答 “钱该怎么分”。&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;spend-total-badge&quot; aria-label=&quot;总花费&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot;/&gt;&lt;path d=&quot;M15 8.5c-1-1.4-5-1.2-5 .8 0 2.5 5 1.2 5 3.9 0 2-4 2.5-6 .7M12 5.5v13&quot;/&gt;&lt;/svg&gt;&lt;span&gt;总花费&lt;/span&gt;&lt;strong id=&quot;comparisonTotalSpend&quot;&gt;&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;dual-donut-wrap&quot;&gt;&lt;section class=&quot;dual-donut-panel official&quot;&gt;&lt;div class=&quot;donut&quot; id=&quot;officialDonut&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;dual-donut-panel&quot;&gt;&lt;div class=&quot;donut&quot; id=&quot;modelDonut&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;
           &lt;div class=&quot;comparison-legend&quot; id=&quot;comparisonLegend&quot;&gt;&lt;/div&gt;
         &lt;/article&gt;
