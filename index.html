@@ -21206,9 +21206,9 @@ body .top-actions{gap:5px;flex-shrink:0}body .top-actions .select-like{height:25
 </style><style>body:not([data-page="attribution"]) .attribution-context-actions{display:none!important}body[data-page="attribution"] .legacy-context-actions{display:none!important}body[data-page="reports"] #globalDownloadBtn,body[data-page="create"] #globalDownloadBtn{display:none!important}
 #createReportPage .selected-model-card:has(.placeholder-model-visual){min-height:230px;align-self:start}#createReportPage .selected-model-card:has(.placeholder-model-visual) .selected-model-body{min-height:110px}
 </style><style id="attribution-create-card-style">
-#createReportPage .attribution-create-help{position:relative;z-index:100;cursor:help;overflow:visible;font-weight:400}
+#createReportPage .attribution-create-help{position:relative;z-index:auto;cursor:help;overflow:visible;font-weight:400}
 #createReportPage .attribution-create-help:focus-visible{outline:2px solid #1C56FC;outline-offset:3px}
-#createReportPage .attribution-create-tooltip{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:260px;max-width:60vw;padding:12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 12px 24px rgba(55,65,81,.12);color:#374151;font-size:13px;font-weight:400;line-height:20px;text-align:left;white-space:normal;z-index:80;pointer-events:none}
+#createReportPage .attribution-create-tooltip{display:none;position:fixed;left:0;top:0;bottom:auto;transform:none;width:260px;max-width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 12px 24px rgba(55,65,81,.16);color:#374151;font-size:13px;font-weight:400;line-height:20px;text-align:left;white-space:normal;z-index:10020;pointer-events:none}
 #createReportPage .attribution-create-help:hover .attribution-create-tooltip,#createReportPage .attribution-create-help:focus .attribution-create-tooltip{display:block}
 #createReportPage [data-model-name="归因模型"]{overflow:visible}
 /* Match the 02 basket card form area (288px), retaining the shared responsive visual height. */
@@ -60797,6 +60797,9 @@ if(attributionCard){
  body.innerHTML=`<h3>归因模型</h3>
  <div class="form-field"><label for="createAttributionDimension"><span class="required">*</span>报告维度<span class="field-help attribution-create-help" tabindex="0" role="button" aria-label="报告维度说明" aria-describedby="attributionDimensionHelp">?<span class="attribution-create-tooltip" id="attributionDimensionHelp" role="tooltip"><span class="dimension-help-paragraph">请选择数据报告维度：</span><span class="dimension-help-paragraph">账号：汇总展示该Instance下所有广告账号的数据，不区分品牌与产品线。</span><span class="dimension-help-paragraph">品牌产品线：根据您选择的特定品牌和产品线展示数据。</span><span class="dimension-help-paragraph">请注意：<br>可选的品牌与产品线范围源自您上传的映射表。若列表为空或选项不全，请前往【映射管理】页面上传或更新您的Campaign映射表与ASIN映射表。</span></span></span></label><select id="createAttributionDimension" aria-label="报告维度"><option value="account" selected>账号</option><option value="brandProductLine">品牌产品线</option></select></div>
  <div class="form-field"><label for="createAttributionLookback"><span class="required">*</span>回溯周期<span class="field-help attribution-create-help" tabindex="0" role="button" aria-label="回溯周期说明" aria-describedby="attributionLookbackHelp">?<span class="attribution-create-tooltip" id="attributionLookbackHelp" role="tooltip">从指定跑数周期的起始时间向前回溯一定天数，保证周期内转化用户的广告路径完整性。</span></span></label><select id="createAttributionLookback" aria-label="回溯周期"><option value="14" selected>14天</option><option value="28">28天</option></select></div>`;
+ const fields=document.createElement('div');fields.className='attribution-card-fields';
+ [...body.querySelectorAll(':scope > .form-field')].forEach(field=>{const select=field.querySelector('select');if(select){const shell=document.createElement('div');shell.className='attribution-native-select';select.parentNode.insertBefore(shell,select);shell.append(select);}fields.append(field);});
+ body.append(fields);
  attributionCard.replaceChildren(visual,body);
 }
 const placeholderPreview=document.createElement('dialog');placeholderPreview.id='placeholderModelPreview';placeholderPreview.setAttribute('aria-labelledby','placeholderPreviewTitle');placeholderPreview.innerHTML='<h2 id="placeholderPreviewTitle"></h2><p>该模型的报告预览待补充。</p><footer><button type="button" class="download-btn">关闭</button></footer>';document.body.append(placeholderPreview);placeholderPreview.querySelector('button').onclick=()=>placeholderPreview.close();
@@ -60827,7 +60830,7 @@ render();const route=location.hash.slice(1);showAppPage(['reports','create','bas
 (()=>{
  const frame=document.getElementById('attributionContentFrame');
  let savedConfig={dimension:'account',lookback:'14'},previewConfig=null;
- const readForm=()=>({dimension:document.getElementById('createAttributionDimension')?.value==='brandProductLine'?'brandProductLine':'account',lookback:document.getElementById('createAttributionLookback')?.value==='28'?'28':'14'});
+ const readForm=()=>({...window.getAttributionBrandProductSelection?.(),dimension:document.getElementById('createAttributionDimension')?.value==='brandProductLine'?'brandProductLine':'account',lookback:document.getElementById('createAttributionLookback')?.value==='28'?'28':'14'});
  function sync(config=savedConfig){
    const doc=frame?.contentDocument;
    const dimension=doc?.getElementById('attributionReportDimension'),lookback=doc?.getElementById('attributionReportLookback');
@@ -60846,6 +60849,180 @@ render();const route=location.hash.slice(1);showAppPage(['reports','create','bas
  showAppPage=function(page){original(page);if(page==='attribution'){sync(previewConfig||savedConfig);previewConfig=null;}};
  sync();
 })();
-</script></body>
+</script><style id="attribution-create-card-scroll-style">
+/* 归因模型卡片：固定整体高度，模型名称保留在顶部，四个表单项在下方独立滚动 */
+#createReportPage [data-model-name="归因模型"]{height:600px;min-height:600px;max-height:600px;display:flex;flex-direction:column;overflow:hidden}
+#createReportPage [data-model-name="归因模型"]>.selected-model-visual{height:220px;min-height:220px;flex:0 0 220px}
+#createReportPage [data-model-name="归因模型"]>.selected-model-body{display:flex;flex:1 1 auto;flex-direction:column;gap:0;min-height:0;height:380px;padding:14px 16px 16px;overflow:hidden}
+#createReportPage [data-model-name="归因模型"]>.selected-model-body>h3{flex:0 0 auto;margin:0 0 12px;line-height:22px}
+#createReportPage .attribution-card-fields{display:grid;grid-auto-rows:max-content;align-content:start;gap:12px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 4px 2px 0;scrollbar-width:thin;scrollbar-color:#C9D0DC transparent}
+#createReportPage .attribution-card-fields::-webkit-scrollbar{width:5px}
+#createReportPage .attribution-card-fields::-webkit-scrollbar-thumb{background:#C9D0DC;border-radius:5px}
+#createReportPage .attribution-card-fields .form-field{display:grid;gap:6px;min-width:0;margin:0}
+#createReportPage .attribution-card-fields .form-field>label{min-height:20px;line-height:20px}
+#createReportPage .attribution-native-select{position:relative;width:100%;min-width:0}
+#createReportPage .attribution-native-select>select{appearance:none;-webkit-appearance:none;width:100%;height:34px;padding:0 30px 0 10px;border:1px solid #E1E5EA;border-radius:4px;background:#fff;color:#374151;font:inherit;font-size:13px;cursor:pointer}
+#createReportPage .attribution-native-select::after{content:"";position:absolute;right:13px;top:12px;width:7px;height:7px;border-right:1px solid #AAB4C2;border-bottom:1px solid #AAB4C2;transform:rotate(45deg);pointer-events:none}
+#createReportPage .attribution-native-select:focus-within>select{border-color:#5362FF;outline:none}
+#createReportPage .attribution-native-select:focus-within::after{border-color:#5362FF}
+#createReportPage .attribution-card-fields .attribution-multi-control{min-height:34px}
+@media(max-width:640px){#createReportPage [data-model-name="归因模型"]{height:600px;min-height:600px;max-height:600px}}
+</style><style id="attribution-create-brand-product-style">
+#createReportPage .attribution-dimensions[hidden]{display:none!important}
+#createReportPage .attribution-dimensions{display:grid;gap:12px;min-width:0}
+#createReportPage .attribution-dimensions .form-field{margin:0}
+#createReportPage .attribution-multi-control{box-sizing:border-box;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:34px;width:100%;padding:4px 30px 4px 8px;border:1px solid #E1E5EA;border-radius:4px;background:#fff;color:#374151;font-size:13px;outline:none;cursor:pointer}
+#createReportPage .attribution-multi-control:hover{border-color:#5362FF}
+#createReportPage .attribution-multi-control:focus-visible,#createReportPage .attribution-multi-control[aria-expanded="true"]{border-color:#5362FF;box-shadow:0 0 0 1px #5362FF}
+#createReportPage .attribution-multi-control[aria-disabled="true"]{background:#F5F7FA;border-color:#ECF0F4;color:#B2B9C4;cursor:not-allowed;box-shadow:none}
+#createReportPage .attribution-multi-placeholder{color:#B2B9C4;line-height:24px}
+#createReportPage .attribution-multi-chevron{position:absolute;right:12px;top:12px;width:7px;height:7px;border-right:1px solid #AAB4C2;border-bottom:1px solid #AAB4C2;transform:rotate(45deg)}
+#createReportPage [aria-expanded="true"]>.attribution-multi-chevron{top:15px;transform:rotate(225deg)}
+#createReportPage .attribution-multi-tag{display:inline-flex;align-items:center;max-width:100%;gap:6px;background:#F0F2F5;border-radius:2px;color:#374151;padding:2px 5px 2px 7px;line-height:20px}
+#createReportPage .attribution-multi-tag>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#createReportPage .attribution-multi-tag button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:20px;padding:0;border:0;background:transparent;color:#808896;font-size:16px;line-height:1}
+#createReportPage .attribution-multi-tag button:hover{color:#5362FF}
+.attribution-create-options{position:fixed;z-index:10050;box-sizing:border-box;max-height:274px;overflow:auto;padding:6px 0;border:1px solid #EFF1F4;border-radius:4px;background:#fff;box-shadow:0 5px 18px rgba(35,51,90,.15);font-family:inherit;font-size:13px;scrollbar-width:thin;scrollbar-color:#D3D8E1 transparent}
+.attribution-create-options[hidden]{display:none!important}
+.attribution-create-options [role="option"]{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;padding:7px 16px 7px 20px;border:0;background:#fff;color:#525C70;text-align:left;line-height:20px;font:inherit;cursor:pointer}
+.attribution-create-options [role="option"]>span:first-child{min-width:0;overflow-wrap:anywhere}
+.attribution-create-options [role="option"]:hover,.attribution-create-options [role="option"]:focus-visible{background:#F5F7FA;outline:none}
+.attribution-create-options [role="option"][aria-selected="true"]{color:#5362FF;font-weight:600}
+.attribution-create-options .attribution-option-check{flex:none;width:13px;color:#5362FF}
+.attribution-create-options .attribution-options-empty{padding:14px 20px;color:#808896}
+</style>
+<style id="attribution-create-layer-and-scroll-fix">
+/* The field panel scrolls only when its contents exceed the available height. */
+#createReportPage .attribution-card-fields{overflow-y:hidden;overflow-x:hidden;margin-right:-12px;padding-right:12px;scrollbar-width:thin;scrollbar-color:transparent transparent}
+#createReportPage .attribution-card-fields.has-overflow{overflow-y:auto;scrollbar-color:#C9D0DC transparent}
+#createReportPage .attribution-card-fields::-webkit-scrollbar{width:5px}
+#createReportPage .attribution-card-fields::-webkit-scrollbar-thumb{background:transparent;border-radius:5px}
+#createReportPage .attribution-card-fields.has-overflow::-webkit-scrollbar-thumb{background:#C9D0DC}
+#createReportPage .attribution-card-fields.has-overflow>.form-field,
+#createReportPage .attribution-card-fields.has-overflow>.attribution-dimensions{width:calc(100% + 5px)}
+/* Dropdown options must always sit above help bubbles. */
+#createReportPage .attribution-create-help{z-index:auto!important}
+#createReportPage .attribution-create-tooltip{z-index:10020!important}
+.attribution-create-options{z-index:30000!important}
+</style>
+<script id="attribution-create-brand-product">
+(()=>{
+const dimension=document.getElementById('createAttributionDimension');if(!dimension)return;
+const group=document.createElement('div');group.className='attribution-dimensions';group.hidden=true;
+document.getElementById('createAttributionLookback').closest('.form-field').after(group);
+const selected={brand:[],productLine:[]},controls={},menus={};let openKey=null;
+// Attribution-create demo options: English product-line examples for G Gradual.
+// Keep this sample data isolated from the system-mapping page records.
+const attributionDemoMappings=[
+ {brand:'G Gradual',productLine:"Men's Athletic Shorts"},
+ {brand:'G Gradual',productLine:"Men's Board Shorts"},
+ {brand:'G Gradual',productLine:"Men's Joggers"},
+ {brand:'G Gradual',productLine:"Men's Running Shorts 5 Inch"},
+ {brand:'G Gradual',productLine:'Mens Golf Polo'}
+];
+const records=()=>attributionDemoMappings;
+const unique=values=>[...new Set(values.filter(Boolean))];
+const valuesFor=key=>key==='brand'?unique(records().map(row=>row.brand)):unique(records().filter(row=>selected.brand.includes(row.brand)).map(row=>row.productLine));
+function close(){if(openKey){controls[openKey].setAttribute('aria-expanded','false');menus[openKey].hidden=true;}openKey=null;}
+function place(){if(!openKey)return;const rect=controls[openKey].getBoundingClientRect(),menu=menus[openKey];menu.style.width=rect.width+'px';menu.style.left=Math.max(8,Math.min(rect.left,innerWidth-rect.width-8))+'px';const roomBelow=innerHeight-rect.bottom-8,roomAbove=rect.top-8,above=roomBelow<Math.min(274,menu.scrollHeight)&&roomAbove>roomBelow;menu.style.maxHeight=Math.max(40,Math.min(274,above?roomAbove-4:roomBelow-4))+'px';menu.style.top=(above?rect.top-menu.offsetHeight-4:rect.bottom+4)+'px';}
+function renderMenu(key){const menu=menus[key];menu.replaceChildren();const values=valuesFor(key);if(!values.length){const empty=document.createElement('div');empty.className='attribution-options-empty';empty.textContent='暂无可选项';menu.append(empty);return;}values.forEach(value=>{const option=document.createElement('button');option.type='button';option.setAttribute('role','option');option.setAttribute('aria-selected',String(selected[key].includes(value)));option.tabIndex=-1;const label=document.createElement('span');label.textContent=value;const check=document.createElement('span');check.className='attribution-option-check';check.setAttribute('aria-hidden','true');check.textContent=selected[key].includes(value)?'✓':'';option.append(label,check);option.addEventListener('click',event=>{event.stopPropagation();const index=selected[key].indexOf(value);if(index<0)selected[key].push(value);else selected[key].splice(index,1);sync();controls[key].focus({preventScroll:true});});menu.append(option);});}
+function sync(){const valid=valuesFor('productLine');selected.productLine=selected.productLine.filter(value=>valid.includes(value));Object.keys(controls).forEach(key=>{const control=controls[key],disabled=key==='productLine'&&!selected.brand.length;control.setAttribute('aria-disabled',String(disabled));control.tabIndex=disabled?-1:0;control.replaceChildren();if(!selected[key].length){const placeholder=document.createElement('span');placeholder.className='attribution-multi-placeholder';placeholder.textContent=disabled?'请先选择品牌':'请选择';control.append(placeholder);}else selected[key].forEach(value=>{const tag=document.createElement('span');tag.className='attribution-multi-tag';const label=document.createElement('span');label.textContent=value;label.title=value;const remove=document.createElement('button');remove.type='button';remove.setAttribute('aria-label','移除'+(key==='brand'?'品牌':'产品线')+' '+value);remove.textContent='×';remove.addEventListener('click',event=>{event.stopPropagation();selected[key]=selected[key].filter(item=>item!==value);sync();control.focus();});tag.append(label,remove);control.append(tag);});const chevron=document.createElement('i');chevron.className='attribution-multi-chevron';chevron.setAttribute('aria-hidden','true');control.append(chevron);control.dataset.values=JSON.stringify(selected[key]);if(disabled&&openKey===key)close();renderMenu(key);});place();}
+function toggle(key){if(controls[key].getAttribute('aria-disabled')==='true')return;const wasOpen=openKey===key;close();if(wasOpen)return;openKey=key;renderMenu(key);menus[key].hidden=false;controls[key].setAttribute('aria-expanded','true');place();}
+for(const [key,label,tip,helpId] of [['brand','品牌','可勾选指定品牌，不勾选则默认涵盖全部品牌。','attributionBrandHelp'],['productLine','产品线','可勾选指定产品线，不勾选则默认涵盖全部产品线。','attributionProductLineHelp']]){const field=document.createElement('div');field.className='form-field';const text=document.createElement('label');text.id='createAttribution'+key+'Label';text.append(document.createTextNode(label));const help=document.createElement('span');help.className='field-help attribution-create-help';help.textContent='?';help.tabIndex=0;help.setAttribute('role','button');help.setAttribute('aria-label',label+'说明');help.setAttribute('aria-describedby',helpId);const tooltip=document.createElement('span');tooltip.className='attribution-create-tooltip';tooltip.id=helpId;tooltip.setAttribute('role','tooltip');tooltip.textContent=tip;help.append(tooltip);text.append(help);const control=document.createElement('div');control.id=key==='brand'?'createAttributionBrand':'createAttributionProductLine';control.className='attribution-multi-control';control.setAttribute('role','combobox');control.setAttribute('aria-labelledby',text.id);control.setAttribute('aria-haspopup','listbox');control.setAttribute('aria-expanded','false');const menu=document.createElement('div');menu.id=control.id+'Options';menu.className='attribution-create-options';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',label+'选项');menu.setAttribute('aria-multiselectable','true');menu.hidden=true;control.setAttribute('aria-controls',menu.id);controls[key]=control;menus[key]=menu;field.append(text,control);group.append(field);document.body.append(menu);control.addEventListener('click',()=>toggle(key));control.addEventListener('keydown',event=>{if(event.target.closest('button'))return;if(event.key==='Escape'){close();return;}if(['Enter',' ','ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();if(!openKey)toggle(key);else if(event.key==='Enter'||event.key===' ')toggle(key);if(['ArrowDown','ArrowUp'].includes(event.key)&&openKey===key){const options=[...menu.querySelectorAll('[role="option"]')];options[event.key==='ArrowDown'?0:options.length-1]?.focus();}}});menu.addEventListener('keydown',event=>{const options=[...menu.querySelectorAll('[role="option"]')],index=options.indexOf(document.activeElement);if(event.key==='Escape'){close();control.focus();}else if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();options[(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length]?.focus();}else if(event.key==='Tab')close();});}
+// Portal every help bubble to body so the scroll viewport cannot clip it or count it in scrollHeight.
+const helpBindings=[];
+document.querySelectorAll('#createReportPage .attribution-create-help').forEach(help=>{
+ const tooltip=help.querySelector('.attribution-create-tooltip');if(!tooltip)return;
+ tooltip.style.display='none';document.body.append(tooltip);
+ const show=()=>{
+  const rect=help.getBoundingClientRect();
+  tooltip.style.width=(tooltip.id==='attributionDimensionHelp'?Math.min(300,innerWidth-24):260)+'px';
+  tooltip.style.display='block';
+  const width=Math.min(320,innerWidth-24),height=tooltip.offsetHeight;
+  let left=rect.left+rect.width/2-width/2;left=Math.max(12,Math.min(left,innerWidth-width-12));
+  let top=rect.top-height-8;if(top<8)top=Math.min(innerHeight-height-8,rect.bottom+8);
+  tooltip.style.left=left+'px';tooltip.style.top=Math.max(8,top)+'px';
+ };
+ const hide=()=>{tooltip.style.display='none';tooltip.style.left='';tooltip.style.top='';};
+ help.addEventListener('mouseenter',show);help.addEventListener('focus',show);
+ help.addEventListener('mouseleave',hide);help.addEventListener('blur',hide);
+ helpBindings.push({help,show,hide});
+});
+// Scrolling the form changes the help target's position; close the bubble rather than leaving it misplaced.
+document.addEventListener('scroll',()=>helpBindings.forEach(binding=>binding.hide()),true);
+function visibility(){group.hidden=dimension.value!=='brandProductLine';close();sync();}
+dimension.addEventListener('change',visibility);
+document.addEventListener('click',event=>{if(openKey&&!controls[openKey].contains(event.target)&&!menus[openKey].contains(event.target))close();});
+document.addEventListener('scroll',event=>{if(!openKey||menus[openKey].contains(event.target))return;close();},true);window.addEventListener('resize',close);
+new MutationObserver(()=>{if(document.body.dataset.page!=='create')close();}).observe(document.body,{attributes:true,attributeFilter:['data-page']});
+window.getAttributionBrandProductSelection=()=>({brands:[...selected.brand],productLines:[...selected.productLine]});
+visibility();
+const scrollFields=document.querySelector('#createReportPage .attribution-card-fields');
+if(scrollFields){
+ const updateOverflow=()=>{const overflowing=scrollFields.scrollHeight>scrollFields.clientHeight+1;scrollFields.classList.toggle('has-overflow',overflowing);};
+ const scheduleOverflow=()=>requestAnimationFrame(updateOverflow);
+ if('ResizeObserver' in window){const ro=new ResizeObserver(scheduleOverflow);ro.observe(scrollFields);ro.observe(scrollFields.closest('.selected-model-card'));}
+ const mo=new MutationObserver(scheduleOverflow);mo.observe(scrollFields,{childList:true,subtree:true});
+ window.addEventListener('resize',scheduleOverflow);dimension.addEventListener('change',scheduleOverflow);scheduleOverflow();
+}
+})();
+</script>
+<style id="attribution-help-portal-fix">
+body>.attribution-create-tooltip{display:none;position:fixed;left:0;top:0;bottom:auto;transform:none;box-sizing:border-box;max-width:min(320px,calc(100vw - 24px));padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;box-shadow:0 12px 24px rgba(55,65,81,.16);color:#374151;font-family:inherit;font-size:13px;font-weight:400;line-height:20px;text-align:left;white-space:normal;z-index:10020;pointer-events:none}
+body>#attributionDimensionHelp{width:300px}
+body>#attributionDimensionHelp .dimension-help-paragraph{display:block;margin:0 0 16px}
+body>#attributionDimensionHelp .dimension-help-paragraph:last-child{margin-bottom:0}
+#createReportPage .attribution-card-fields{overflow-y:hidden}
+#createReportPage .attribution-card-fields.has-overflow{overflow-y:auto}
+</style>
+</body>
 </html>
 
+
+<style id="attribution-create-card-alignment-fix">
+/* 归因模型创建卡片与其他模型卡片统一：图片区 230px、内容区内边距 16px。 */
+#createReportPage [data-model-name="归因模型"] > .selected-model-visual {
+  height: 230px;
+  min-height: 230px;
+  flex: 0 0 230px;
+}
+#createReportPage [data-model-name="归因模型"] > .selected-model-body {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  padding: 16px;
+}
+#createReportPage [data-model-name="归因模型"] > .selected-model-body > h3 {
+  margin: 0 0 12px;
+  line-height: 22px;
+}
+</style>
+
+<style id="attribution-create-card-fixed-height">
+/* 所有已选模型卡片统一固定高度；按归因模型最多四个表单项预留空间，不随维度切换改变卡片高度。 */
+#createReportPage .selected-model-grid { align-items: stretch; }
+#createReportPage .selected-model-grid > .selected-model-card {
+  height: 600px;
+  min-height: 600px;
+  max-height: 600px;
+  box-sizing: border-box;
+}
+#createReportPage [data-model-name="归因模型"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#createReportPage [data-model-name="归因模型"] > .selected-model-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+</style>
+<script id="attribution-create-card-fixed-height">
+/* 卡片高度固定，不再根据报告维度动态增减。 */
+(() => {
+  const card = document.querySelector('#createReportPage [data-model-name="归因模型"]');
+  if (card) card.classList.remove('attribution-expanded');
+})();
+</script>
